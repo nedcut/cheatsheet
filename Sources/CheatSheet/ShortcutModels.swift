@@ -91,7 +91,19 @@ struct ShortcutLibrary {
     }
 
     private static func loadBuiltInGroups() -> [ShortcutGroup] {
-        guard let url = Bundle.module.url(forResource: "shortcuts", withExtension: "json") else {
+        let candidateURLs = [
+            Bundle.main.resourceURL?
+                .appendingPathComponent("CheatSheet_CheatSheet.bundle")
+                .appendingPathComponent("shortcuts.json"),
+            Bundle.main.bundleURL
+                .appendingPathComponent("CheatSheet_CheatSheet.bundle")
+                .appendingPathComponent("shortcuts.json"),
+            Bundle.module.url(forResource: "shortcuts", withExtension: "json")
+        ]
+
+        guard let url = candidateURLs.compactMap({ $0 }).first(where: {
+            FileManager.default.fileExists(atPath: $0.path)
+        }) else {
             return []
         }
 
