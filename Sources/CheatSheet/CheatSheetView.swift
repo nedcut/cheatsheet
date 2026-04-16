@@ -78,6 +78,32 @@ struct CheatSheetView: View {
         )
     }
 
+    private var displayBlocks: [DisplayBlock] {
+        if selectedGroupID == PickerOption.suggestedID {
+            return filteredSuggestedBlocks
+        }
+
+        guard let selectedGroup else {
+            return []
+        }
+
+        let filteredSections = filteredSections(in: selectedGroup.sections)
+        guard !filteredSections.isEmpty else {
+            return []
+        }
+
+        return [
+            DisplayBlock(
+                id: selectedGroup.id,
+                title: selectedGroup.title,
+                subtitle: selectedGroup.subtitle,
+                sourceKind: .curated(group: selectedGroup),
+                sections: filteredSections,
+                status: nil
+            )
+        ]
+    }
+
     private var pickerOptions: [PickerOption] {
         var options: [PickerOption] = []
 
@@ -93,17 +119,89 @@ struct CheatSheetView: View {
         return options
     }
 
-    private var filteredSections: [ShortcutSection] {
-        guard let selectedGroup else {
-            return []
+    private var suggestedBlocks: [DisplayBlock] {
+        var blocks: [DisplayBlock] = []
+
+        if let dynamicGroup = liveShortcutProvider.dynamicGroup {
+            blocks.append(
+                DisplayBlock(
+                    id: "live-\(dynamicGroup.id)",
+                    title: frontmostAppMonitor.appName,
+                    subtitle: "Live shortcuts from the app menus.",
+                    sourceKind: .frontmostApp(
+                        name: frontmostAppMonitor.appName,
+                        bundleURL: frontmostAppMonitor.bundleURL
+                    ),
+                    sections: dynamicGroup.sections,
+                    status: liveShortcutProvider.status
+                )
+            )
+        } else if frontmostAppMonitor.processIdentifier != nil {
+            blocks.append(
+                DisplayBlock(
+                    id: "live-placeholder-\(frontmostAppMonitor.appName.normalizedLookupValue)",
+                    title: frontmostAppMonitor.appName,
+                    subtitle: "Live shortcuts from the app menus.",
+                    sourceKind: .frontmostApp(
+                        name: frontmostAppMonitor.appName,
+                        bundleURL: frontmostAppMonitor.bundleURL
+                    ),
+                    sections: [],
+                    status: liveShortcutProvider.status
+                )
+            )
         }
 
+        for group in library.suggestedGroups(
+            appName: frontmostAppMonitor.appName,
+            bundleIdentifier: frontmostAppMonitor.bundleIdentifier
+        ) {
+            blocks.append(
+                DisplayBlock(
+                    id: "related-\(group.id)",
+                    title: group.title,
+                    subtitle: group.subtitle,
+                    sourceKind: .curated(group: group),
+                    sections: group.sections,
+                    status: nil
+                )
+            )
+        }
+
+        return blocks
+    }
+
+    private var filteredSuggestedBlocks: [DisplayBlock] {
+        suggestedBlocks.compactMap { block in
+            let sections = filteredSections(in: block.sections)
+            let shouldKeepEmptyBlock = sections.isEmpty && queryIsEmpty && block.sourceKind.isFrontmostApp
+
+            guard !sections.isEmpty || shouldKeepEmptyBlock else {
+                return nil
+            }
+
+            return DisplayBlock(
+                id: block.id,
+                title: block.title,
+                subtitle: block.subtitle,
+                sourceKind: block.sourceKind,
+                sections: sections,
+                status: block.status
+            )
+        }
+    }
+
+    private var queryIsEmpty: Bool {
+        query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private func filteredSections(in sections: [ShortcutSection]) -> [ShortcutSection] {
         let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedQuery.isEmpty else {
-            return selectedGroup.sections
+            return sections
         }
 
-        return selectedGroup.sections.compactMap { section in
+        return sections.compactMap { section in
             let shortcuts = section.shortcuts.filter { shortcut in
                 shortcut.keys.localizedCaseInsensitiveContains(trimmedQuery)
                     || shortcut.action.localizedCaseInsensitiveContains(trimmedQuery)
@@ -175,16 +273,6 @@ struct CheatSheetView: View {
             .pickerStyle(.menu)
 
             SearchField(text: $query)
-
-            if let message = liveShortcutProvider.status.message,
-               selectedGroupID == PickerOption.suggestedID || selectedGroupID == PickerOption.dynamicID {
-                DiscoveryMessage(
-                    message: message,
-                    showsAction: liveShortcutProvider.status == .permissionRequired(message)
-                ) {
-                    liveShortcutProvider.requestAccessibilityAccess()
-                }
-            }
         }
         .padding(18)
     }
@@ -192,15 +280,13 @@ struct CheatSheetView: View {
     private var content: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
-                if let selectedGroup {
-                    GroupSummary(group: selectedGroup)
+                ForEach(displayBlocks) { block in
+                    SourceBlockView(block: block) {
+                        liveShortcutProvider.requestAccessibilityAccess()
+                    }
                 }
 
-                ForEach(filteredSections) { section in
-                    ShortcutSectionView(section: section)
-                }
-
-                if filteredSections.isEmpty {
+                if displayBlocks.isEmpty {
                     NoResultsView(query: query)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 40)
@@ -244,6 +330,72 @@ private struct GroupSummary: View {
     }
 }
 
+private struct ShortcutSectionView: View {
+    let section: ShortcutSection
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(section.title)
+                .font(.headline)
+
+            VStack(spacing: 8) {
+                ForEach(section.shortcuts) { shortcut in
+                    ShortcutRow(shortcut: shortcut)
+                }
+            }
+        }
+    }
+}
+
+private struct SourceBlockView: View {
+    let block: DisplayBlock
+    let requestAccessibilityAccess: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 10) {
+                SourceIconView(sourceKind: block.sourceKind)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .center, spacing: 8) {
+                        Text(block.title)
+                            .font(.title3.weight(.semibold))
+
+                        if let badge = block.badge {
+                            SourceBadge(text: badge.text, tone: badge.tone)
+                        }
+                    }
+
+                    Text(block.subtitle)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 0)
+            }
+
+            if let message = block.status?.message {
+                DiscoveryMessage(
+                    message: message,
+                    showsAction: block.status?.requiresPermissionPrompt == true
+                ) {
+                    requestAccessibilityAccess()
+                }
+            }
+
+            if block.sections.isEmpty && block.status == .loading {
+                ProgressView()
+                    .controlSize(.small)
+            }
+
+            ForEach(block.sections) { section in
+                ShortcutSectionView(section: section)
+            }
+        }
+    }
+}
+
 private struct DiscoveryMessage: View {
     let message: String
     let showsAction: Bool
@@ -279,19 +431,98 @@ private struct DiscoveryMessage: View {
     }
 }
 
-private struct ShortcutSectionView: View {
-    let section: ShortcutSection
+private struct SourceIconView: View {
+    let sourceKind: SourceKind
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(section.title)
-                .font(.headline)
-
-            VStack(spacing: 8) {
-                ForEach(section.shortcuts) { shortcut in
-                    ShortcutRow(shortcut: shortcut)
+        Group {
+            switch sourceKind {
+            case .frontmostApp(_, let bundleURL):
+                if let bundleURL {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: bundleURL.path))
+                        .resizable()
+                        .interpolation(.high)
+                } else {
+                    Image(systemName: "app")
+                        .resizable()
+                        .scaledToFit()
+                        .padding(8)
                 }
+            case .curated(let group):
+                Image(systemName: curatedSymbol(for: group))
+                    .resizable()
+                    .scaledToFit()
+                    .padding(8)
             }
+        }
+        .frame(width: 32, height: 32)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Color(nsColor: .controlBackgroundColor))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color(nsColor: .separatorColor), lineWidth: 1)
+        )
+    }
+
+    private func curatedSymbol(for group: ShortcutGroup) -> String {
+        switch group.id {
+        case "tmux":
+            return "rectangle.split.3x1"
+        case "terminal", "iterm2":
+            return "terminal"
+        case "finder":
+            return "folder"
+        case "vscode":
+            return "chevron.left.forwardslash.chevron.right"
+        default:
+            return "sparkles"
+        }
+    }
+}
+
+private struct SourceBadge: View {
+    enum Tone {
+        case active
+        case quiet
+        case warning
+    }
+
+    let text: String
+    let tone: Tone
+
+    var body: some View {
+        Text(text)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(foregroundColor)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(
+                Capsule()
+                    .fill(backgroundColor)
+            )
+    }
+
+    private var foregroundColor: Color {
+        switch tone {
+        case .active:
+            return Color(nsColor: .systemGreen)
+        case .quiet:
+            return .secondary
+        case .warning:
+            return Color(nsColor: .systemOrange)
+        }
+    }
+
+    private var backgroundColor: Color {
+        switch tone {
+        case .active:
+            return Color(nsColor: .systemGreen).opacity(0.14)
+        case .quiet:
+            return Color(nsColor: .quaternaryLabelColor).opacity(0.2)
+        case .warning:
+            return Color(nsColor: .systemOrange).opacity(0.14)
         }
     }
 }
@@ -423,6 +654,49 @@ private enum PreviewData {
             ]
         )
     ]
+}
+
+private struct DisplayBlock: Identifiable {
+    let id: String
+    let title: String
+    let subtitle: String
+    let sourceKind: SourceKind
+    let sections: [ShortcutSection]
+    let status: DiscoveryStatus?
+
+    var badge: (text: String, tone: SourceBadge.Tone)? {
+        switch status {
+        case .ready:
+            return ("Live", .active)
+        case .cached:
+            return ("Cached", .quiet)
+        case .permissionRequired:
+            return ("Needs Access", .warning)
+        case .loading:
+            return ("Refreshing", .quiet)
+        case .unavailable:
+            return ("No Menu Shortcuts", .quiet)
+        case .idle, .none:
+            switch sourceKind {
+            case .frontmostApp:
+                return nil
+            case .curated:
+                return ("Related", .quiet)
+            }
+        }
+    }
+}
+
+private enum SourceKind {
+    case frontmostApp(name: String, bundleURL: URL?)
+    case curated(group: ShortcutGroup)
+
+    var isFrontmostApp: Bool {
+        if case .frontmostApp = self {
+            return true
+        }
+        return false
+    }
 }
 
 private func contentsSection(title: String, shortcuts: [Shortcut]) -> ShortcutSection {

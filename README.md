@@ -4,6 +4,8 @@ A tiny macOS menu bar app for keeping shortcut cheat sheets close at hand.
 
 The first pass includes shortcut sets for tmux, Terminal, iTerm2, Finder, and VS Code. When Terminal-like apps are frontmost, the popover prioritizes tmux shortcuts so it is useful while learning tmux.
 
+The current build also has a `Suggested` mode that tries to pull native shortcuts from the frontmost macOS app's menus and blend those with related curated sheets like tmux. Live app shortcuts require macOS Accessibility access and are cached locally in `~/Library/Caches/CheatSheet/shortcut-cache.json`.
+
 ## Run during development
 
 ```sh

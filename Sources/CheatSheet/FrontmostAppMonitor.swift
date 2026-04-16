@@ -3,6 +3,7 @@ import AppKit
 final class FrontmostAppMonitor: ObservableObject {
     @Published private(set) var appName: String = "Current App"
     @Published private(set) var bundleIdentifier: String?
+    @Published private(set) var bundleURL: URL?
     @Published private(set) var processIdentifier: pid_t?
 
     private var observer: NSObjectProtocol?
@@ -46,6 +47,7 @@ final class FrontmostAppMonitor: ObservableObject {
 
         appName = app.localizedName ?? "Current App"
         bundleIdentifier = app.bundleIdentifier
+        bundleURL = app.bundleURL
         processIdentifier = app.processIdentifier
     }
 }

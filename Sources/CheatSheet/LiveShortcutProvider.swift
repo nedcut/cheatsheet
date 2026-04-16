@@ -101,9 +101,18 @@ enum DiscoveryStatus: Equatable {
         switch self {
         case .cached(let message), .permissionRequired(let message), .unavailable(let message):
             return message
-        case .idle, .loading, .ready:
+        case .loading:
+            return "Refreshing live app shortcuts."
+        case .idle, .ready:
             return nil
         }
+    }
+
+    var requiresPermissionPrompt: Bool {
+        if case .permissionRequired = self {
+            return true
+        }
+        return false
     }
 }
 
