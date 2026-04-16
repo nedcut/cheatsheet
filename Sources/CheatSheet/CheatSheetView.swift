@@ -238,7 +238,7 @@ struct CheatSheetView: View {
             refreshSuggestions()
         }
         .onReceive(refreshTimer) { _ in
-            refreshSuggestions()
+            frontmostAppMonitor.refresh()
         }
         .onChange(of: frontmostAppMonitor.bundleIdentifier) { _ in
             refreshSuggestions()

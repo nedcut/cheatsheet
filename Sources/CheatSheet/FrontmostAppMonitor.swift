@@ -45,9 +45,23 @@ final class FrontmostAppMonitor: ObservableObject {
             return
         }
 
-        appName = app.localizedName ?? "Current App"
-        bundleIdentifier = app.bundleIdentifier
-        bundleURL = app.bundleURL
-        processIdentifier = app.processIdentifier
+        let nextAppName = app.localizedName ?? "Current App"
+        let nextBundleIdentifier = app.bundleIdentifier
+        let nextBundleURL = app.bundleURL
+        let nextProcessIdentifier = app.processIdentifier
+
+        guard
+            nextAppName != appName
+                || nextBundleIdentifier != bundleIdentifier
+                || nextBundleURL != bundleURL
+                || nextProcessIdentifier != processIdentifier
+        else {
+            return
+        }
+
+        appName = nextAppName
+        bundleIdentifier = nextBundleIdentifier
+        bundleURL = nextBundleURL
+        processIdentifier = nextProcessIdentifier
     }
 }
