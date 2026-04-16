@@ -11,7 +11,6 @@ final class LiveShortcutProvider: ObservableObject {
     private var currentCacheKey: String?
     private var currentProcessIdentifier: pid_t?
     private var lastRefreshAt: Date?
-
     func refresh(appName: String, bundleIdentifier: String?, processIdentifier: pid_t?) {
         guard let processIdentifier else {
             refreshTask?.cancel()
@@ -28,7 +27,8 @@ final class LiveShortcutProvider: ObservableObject {
 
         if isSameTarget,
            let lastRefreshAt,
-           Date().timeIntervalSince(lastRefreshAt) < 2 {
+           Date().timeIntervalSince(lastRefreshAt) < 2,
+           !status.requiresPermissionPrompt {
             return
         }
 
@@ -103,6 +103,7 @@ final class LiveShortcutProvider: ObservableObject {
     func requestAccessibilityAccess() {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)
+        lastRefreshAt = nil
     }
 
     private static func cacheKey(appName: String, bundleIdentifier: String?) -> String {

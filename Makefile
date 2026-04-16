@@ -30,7 +30,7 @@ app:
 	/usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 0.1.0" "$(CONTENTS_DIR)/Info.plist"
 	/usr/libexec/PlistBuddy -c "Add :CFBundleVersion string 1" "$(CONTENTS_DIR)/Info.plist"
 	/usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$(CONTENTS_DIR)/Info.plist"
-	codesign --force --deep --sign - --identifier "$(BUNDLE_ID)" "$(APP_DIR)"
+	codesign --force --deep --sign - --identifier "$(BUNDLE_ID)" -r='designated => identifier "$(BUNDLE_ID)"' "$(APP_DIR)"
 	@echo "Built $(APP_DIR)"
 
 clean:
