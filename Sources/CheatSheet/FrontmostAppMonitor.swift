@@ -1,0 +1,51 @@
+import AppKit
+
+final class FrontmostAppMonitor: ObservableObject {
+    @Published private(set) var appName: String = "Current App"
+    @Published private(set) var bundleIdentifier: String?
+    @Published private(set) var processIdentifier: pid_t?
+
+    private var observer: NSObjectProtocol?
+    private let currentProcessIdentifier = ProcessInfo.processInfo.processIdentifier
+
+    init(workspace: NSWorkspace = .shared) {
+        refresh(workspace: workspace)
+        observer = workspace.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard
+                let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            else {
+                return
+            }
+
+            self?.update(with: app)
+        }
+    }
+
+    deinit {
+        if let observer {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+        }
+    }
+
+    func refresh(workspace: NSWorkspace = .shared) {
+        guard let app = workspace.frontmostApplication else {
+            return
+        }
+
+        update(with: app)
+    }
+
+    private func update(with app: NSRunningApplication) {
+        guard app.processIdentifier != currentProcessIdentifier else {
+            return
+        }
+
+        appName = app.localizedName ?? "Current App"
+        bundleIdentifier = app.bundleIdentifier
+        processIdentifier = app.processIdentifier
+    }
+}

@@ -1,0 +1,438 @@
+[
+  {
+    "id": "tmux",
+    "title": "tmux",
+    "subtitle": "Terminal multiplexer shortcuts. The default prefix is Ctrl-b unless you remap it.",
+    "appAliases": [
+      "Terminal",
+      "com.apple.Terminal",
+      "iTerm2",
+      "com.googlecode.iterm2",
+      "WezTerm",
+      "com.github.wez.wezterm",
+      "Ghostty",
+      "com.mitchellh.ghostty",
+      "Warp",
+      "dev.warp.Warp-Stable"
+    ],
+    "sections": [
+      {
+        "id": "prefix",
+        "title": "Prefix",
+        "shortcuts": [
+          {
+            "id": "prefix-help",
+            "keys": "prefix ?",
+            "action": "Show tmux key bindings",
+            "note": "The built-in cheat sheet."
+          },
+          {
+            "id": "send-prefix",
+            "keys": "prefix prefix",
+            "action": "Send the prefix key to the active pane",
+            "note": "Useful inside nested tmux sessions."
+          },
+          {
+            "id": "command-prompt",
+            "keys": "prefix :",
+            "action": "Open the tmux command prompt",
+            "note": "Run commands such as new-session or list-keys."
+          }
+        ]
+      },
+      {
+        "id": "sessions-windows",
+        "title": "Sessions and windows",
+        "shortcuts": [
+          {
+            "id": "new-window",
+            "keys": "prefix c",
+            "action": "Create a new window",
+            "note": null
+          },
+          {
+            "id": "next-window",
+            "keys": "prefix n",
+            "action": "Move to the next window",
+            "note": null
+          },
+          {
+            "id": "previous-window",
+            "keys": "prefix p",
+            "action": "Move to the previous window",
+            "note": null
+          },
+          {
+            "id": "choose-window",
+            "keys": "prefix w",
+            "action": "Choose from sessions and windows",
+            "note": null
+          },
+          {
+            "id": "rename-window",
+            "keys": "prefix ,",
+            "action": "Rename the current window",
+            "note": null
+          },
+          {
+            "id": "detach",
+            "keys": "prefix d",
+            "action": "Detach from the current session",
+            "note": "The session keeps running."
+          }
+        ]
+      },
+      {
+        "id": "panes",
+        "title": "Panes",
+        "shortcuts": [
+          {
+            "id": "split-horizontal",
+            "keys": "prefix %",
+            "action": "Split the pane left and right",
+            "note": null
+          },
+          {
+            "id": "split-vertical",
+            "keys": "prefix \"",
+            "action": "Split the pane top and bottom",
+            "note": null
+          },
+          {
+            "id": "next-pane",
+            "keys": "prefix o",
+            "action": "Move to the next pane",
+            "note": null
+          },
+          {
+            "id": "pane-direction",
+            "keys": "prefix arrow",
+            "action": "Move to a pane by direction",
+            "note": null
+          },
+          {
+            "id": "zoom-pane",
+            "keys": "prefix z",
+            "action": "Zoom or unzoom the active pane",
+            "note": null
+          },
+          {
+            "id": "kill-pane",
+            "keys": "prefix x",
+            "action": "Close the active pane",
+            "note": "tmux asks for confirmation."
+          }
+        ]
+      },
+      {
+        "id": "copy-mode",
+        "title": "Copy mode",
+        "shortcuts": [
+          {
+            "id": "enter-copy-mode",
+            "keys": "prefix [",
+            "action": "Enter copy mode",
+            "note": "Scroll and select from tmux history."
+          },
+          {
+            "id": "paste-buffer",
+            "keys": "prefix ]",
+            "action": "Paste the most recent buffer",
+            "note": null
+          },
+          {
+            "id": "copy-mode-quit",
+            "keys": "q",
+            "action": "Exit copy mode",
+            "note": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "terminal",
+    "title": "Terminal",
+    "subtitle": "macOS Terminal shortcuts for tabs, windows, and navigation.",
+    "appAliases": [
+      "Terminal",
+      "com.apple.Terminal"
+    ],
+    "sections": [
+      {
+        "id": "tabs-windows",
+        "title": "Tabs and windows",
+        "shortcuts": [
+          {
+            "id": "new-window",
+            "keys": "Cmd N",
+            "action": "Open a new window",
+            "note": null
+          },
+          {
+            "id": "new-tab",
+            "keys": "Cmd T",
+            "action": "Open a new tab",
+            "note": null
+          },
+          {
+            "id": "next-tab",
+            "keys": "Ctrl Tab",
+            "action": "Move to the next tab",
+            "note": null
+          },
+          {
+            "id": "previous-tab",
+            "keys": "Ctrl Shift Tab",
+            "action": "Move to the previous tab",
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": "view",
+        "title": "View",
+        "shortcuts": [
+          {
+            "id": "find",
+            "keys": "Cmd F",
+            "action": "Find in terminal output",
+            "note": null
+          },
+          {
+            "id": "clear-screen",
+            "keys": "Cmd K",
+            "action": "Clear the screen",
+            "note": null
+          },
+          {
+            "id": "bigger",
+            "keys": "Cmd +",
+            "action": "Make text bigger",
+            "note": null
+          },
+          {
+            "id": "smaller",
+            "keys": "Cmd -",
+            "action": "Make text smaller",
+            "note": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iterm2",
+    "title": "iTerm2",
+    "subtitle": "iTerm2 shortcuts for common terminal workflows.",
+    "appAliases": [
+      "iTerm2",
+      "com.googlecode.iterm2"
+    ],
+    "sections": [
+      {
+        "id": "tabs-panes",
+        "title": "Tabs and panes",
+        "shortcuts": [
+          {
+            "id": "new-tab",
+            "keys": "Cmd T",
+            "action": "Open a new tab",
+            "note": null
+          },
+          {
+            "id": "split-vertical",
+            "keys": "Cmd D",
+            "action": "Split the pane vertically",
+            "note": null
+          },
+          {
+            "id": "split-horizontal",
+            "keys": "Cmd Shift D",
+            "action": "Split the pane horizontally",
+            "note": null
+          },
+          {
+            "id": "next-pane",
+            "keys": "Cmd ]",
+            "action": "Move to the next pane",
+            "note": null
+          },
+          {
+            "id": "previous-pane",
+            "keys": "Cmd [",
+            "action": "Move to the previous pane",
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": "navigation",
+        "title": "Navigation",
+        "shortcuts": [
+          {
+            "id": "search",
+            "keys": "Cmd F",
+            "action": "Find in terminal output",
+            "note": null
+          },
+          {
+            "id": "clear-buffer",
+            "keys": "Cmd K",
+            "action": "Clear the buffer",
+            "note": null
+          },
+          {
+            "id": "command-history",
+            "keys": "Cmd Shift H",
+            "action": "Show command history",
+            "note": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "finder",
+    "title": "Finder",
+    "subtitle": "Finder shortcuts for file browsing and window management.",
+    "appAliases": [
+      "Finder",
+      "com.apple.finder"
+    ],
+    "sections": [
+      {
+        "id": "navigation",
+        "title": "Navigation",
+        "shortcuts": [
+          {
+            "id": "new-window",
+            "keys": "Cmd N",
+            "action": "Open a new Finder window",
+            "note": null
+          },
+          {
+            "id": "new-folder",
+            "keys": "Cmd Shift N",
+            "action": "Create a new folder",
+            "note": null
+          },
+          {
+            "id": "go-folder",
+            "keys": "Cmd Shift G",
+            "action": "Go to a folder by path",
+            "note": null
+          },
+          {
+            "id": "quick-look",
+            "keys": "Space",
+            "action": "Preview the selected item",
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": "view",
+        "title": "View",
+        "shortcuts": [
+          {
+            "id": "icon-view",
+            "keys": "Cmd 1",
+            "action": "Use icon view",
+            "note": null
+          },
+          {
+            "id": "list-view",
+            "keys": "Cmd 2",
+            "action": "Use list view",
+            "note": null
+          },
+          {
+            "id": "column-view",
+            "keys": "Cmd 3",
+            "action": "Use column view",
+            "note": null
+          },
+          {
+            "id": "gallery-view",
+            "keys": "Cmd 4",
+            "action": "Use gallery view",
+            "note": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vscode",
+    "title": "VS Code",
+    "subtitle": "Editor shortcuts that are useful while learning a codebase.",
+    "appAliases": [
+      "Visual Studio Code",
+      "Code",
+      "com.microsoft.VSCode"
+    ],
+    "sections": [
+      {
+        "id": "navigation",
+        "title": "Navigation",
+        "shortcuts": [
+          {
+            "id": "command-palette",
+            "keys": "Cmd Shift P",
+            "action": "Open the command palette",
+            "note": null
+          },
+          {
+            "id": "quick-open",
+            "keys": "Cmd P",
+            "action": "Open a file by name",
+            "note": null
+          },
+          {
+            "id": "go-symbol",
+            "keys": "Cmd Shift O",
+            "action": "Go to a symbol in the current file",
+            "note": null
+          },
+          {
+            "id": "go-definition",
+            "keys": "F12",
+            "action": "Go to definition",
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": "editing",
+        "title": "Editing",
+        "shortcuts": [
+          {
+            "id": "multi-cursor",
+            "keys": "Option Click",
+            "action": "Add a cursor",
+            "note": null
+          },
+          {
+            "id": "format",
+            "keys": "Option Shift F",
+            "action": "Format the current document",
+            "note": null
+          },
+          {
+            "id": "toggle-terminal",
+            "keys": "Ctrl `",
+            "action": "Toggle the integrated terminal",
+            "note": null
+          },
+          {
+            "id": "rename-symbol",
+            "keys": "F2",
+            "action": "Rename a symbol",
+            "note": null
+          }
+        ]
+      }
+    ]
+  }
+]
