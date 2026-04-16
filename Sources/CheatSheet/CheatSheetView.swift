@@ -8,6 +8,8 @@ struct CheatSheetView: View {
     @State private var selectedGroupID = PickerOption.suggestedID
     @State private var query = ""
 
+    private let refreshTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
     private var selectedGroup: ShortcutGroup? {
         switch selectedGroupID {
         case PickerOption.suggestedID:
@@ -235,6 +237,9 @@ struct CheatSheetView: View {
         .onAppear {
             refreshSuggestions()
         }
+        .onReceive(refreshTimer) { _ in
+            refreshSuggestions()
+        }
         .onChange(of: frontmostAppMonitor.bundleIdentifier) { _ in
             refreshSuggestions()
         }
@@ -297,7 +302,12 @@ struct CheatSheetView: View {
     }
 
     private func refreshSuggestions() {
-        selectedGroupID = PickerOption.suggestedID
+        frontmostAppMonitor.refresh()
+
+        if selectedGroupID == PickerOption.suggestedID || selectedGroupID.isEmpty {
+            selectedGroupID = PickerOption.suggestedID
+        }
+
         liveShortcutProvider.refresh(
             appName: frontmostAppMonitor.appName,
             bundleIdentifier: frontmostAppMonitor.bundleIdentifier,
