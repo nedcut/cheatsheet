@@ -7,6 +7,7 @@ final class FrontmostAppMonitor: ObservableObject {
     @Published private(set) var processIdentifier: pid_t?
 
     private var observer: NSObjectProtocol?
+    private var pollTimer: Timer?
     private let currentProcessIdentifier = ProcessInfo.processInfo.processIdentifier
 
     init(workspace: NSWorkspace = .shared) {
@@ -24,12 +25,18 @@ final class FrontmostAppMonitor: ObservableObject {
 
             self?.update(with: app)
         }
+
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            self?.refresh(workspace: workspace)
+        }
+        RunLoop.main.add(pollTimer!, forMode: .common)
     }
 
     deinit {
         if let observer {
             NSWorkspace.shared.notificationCenter.removeObserver(observer)
         }
+        pollTimer?.invalidate()
     }
 
     func refresh(workspace: NSWorkspace = .shared) {
