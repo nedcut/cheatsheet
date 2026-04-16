@@ -9,26 +9,42 @@ final class LiveShortcutProvider: ObservableObject {
     private let cache = ShortcutCacheStore()
     private var refreshTask: Task<Void, Never>?
     private var currentCacheKey: String?
+    private var currentProcessIdentifier: pid_t?
+    private var lastRefreshAt: Date?
 
     func refresh(appName: String, bundleIdentifier: String?, processIdentifier: pid_t?) {
-        refreshTask?.cancel()
-
         guard let processIdentifier else {
+            refreshTask?.cancel()
             dynamicGroup = nil
             status = .idle
             currentCacheKey = nil
+            currentProcessIdentifier = nil
+            lastRefreshAt = nil
             return
         }
 
         let cacheKey = Self.cacheKey(appName: appName, bundleIdentifier: bundleIdentifier)
+        let isSameTarget = currentCacheKey == cacheKey && currentProcessIdentifier == processIdentifier
+
+        if isSameTarget,
+           let lastRefreshAt,
+           Date().timeIntervalSince(lastRefreshAt) < 2 {
+            return
+        }
+
+        refreshTask?.cancel()
         currentCacheKey = cacheKey
+        currentProcessIdentifier = processIdentifier
+        lastRefreshAt = Date()
+
+        let hasExistingData = dynamicGroup != nil && isSameTarget
 
         if let cached = cache.cachedGroup(for: cacheKey) {
             dynamicGroup = cached
             status = .cached(
                 "Showing cached shortcuts for \(appName)."
             )
-        } else {
+        } else if !hasExistingData {
             dynamicGroup = nil
             status = .loading
         }
@@ -42,7 +58,9 @@ final class LiveShortcutProvider: ObservableObject {
             return
         }
 
-        status = .loading
+        if dynamicGroup == nil {
+            status = .loading
+        }
 
         refreshTask = Task.detached(priority: .userInitiated) { [cache] in
             let extracted = MenuBarShortcutExtractor.extractShortcuts(
@@ -56,7 +74,10 @@ final class LiveShortcutProvider: ObservableObject {
             }
 
             await MainActor.run {
-                guard self.currentCacheKey == cacheKey else {
+                guard
+                    self.currentCacheKey == cacheKey,
+                    self.currentProcessIdentifier == processIdentifier
+                else {
                     return
                 }
 
