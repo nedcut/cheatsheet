@@ -166,6 +166,40 @@ private enum MenuBarShortcutExtractor {
         )
     }
 
+    static func sanitized(_ group: ShortcutGroup) -> ShortcutGroup? {
+        let sections = group.sections.compactMap { section -> ShortcutSection? in
+            guard shouldIncludeMenu(named: section.title) else {
+                return nil
+            }
+
+            let shortcuts = section.shortcuts.filter { shortcut in
+                shouldIncludeShortcut(named: shortcut.action)
+            }
+
+            guard !shortcuts.isEmpty else {
+                return nil
+            }
+
+            return ShortcutSection(
+                id: section.id,
+                title: section.title,
+                shortcuts: shortcuts
+            )
+        }
+
+        guard !sections.isEmpty else {
+            return nil
+        }
+
+        return ShortcutGroup(
+            id: group.id,
+            title: group.title,
+            subtitle: group.subtitle,
+            appAliases: group.appAliases,
+            sections: sections
+        )
+    }
+
     private static func collectShortcuts(in menuElement: AXUIElement) -> [Shortcut] {
         guard let children = copyElementArrayAttribute(menuElement, attribute: kAXChildrenAttribute) else {
             return []
@@ -472,11 +506,34 @@ private final class ShortcutCacheStore {
     }
 
     func cachedGroup(for key: String) -> ShortcutGroup? {
-        entries[key]?.group
+        guard let entry = entries[key] else {
+            return nil
+        }
+
+        let sanitized = MenuBarShortcutExtractor.sanitized(entry.group)
+
+        switch sanitized {
+        case .some(let sanitizedGroup):
+            if sanitizedGroup != entry.group {
+                entries[key] = CachedShortcutEntry(group: sanitizedGroup, updatedAt: entry.updatedAt)
+                persist()
+            }
+            return sanitizedGroup
+        case .none:
+            entries.removeValue(forKey: key)
+            persist()
+            return nil
+        }
     }
 
     func save(group: ShortcutGroup, for key: String) {
-        entries[key] = CachedShortcutEntry(group: group, updatedAt: Date())
+        guard let sanitizedGroup = MenuBarShortcutExtractor.sanitized(group) else {
+            entries.removeValue(forKey: key)
+            persist()
+            return
+        }
+
+        entries[key] = CachedShortcutEntry(group: sanitizedGroup, updatedAt: Date())
         persist()
     }
 
