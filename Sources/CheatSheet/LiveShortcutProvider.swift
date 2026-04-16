@@ -134,6 +134,7 @@ private enum MenuBarShortcutExtractor {
             guard
                 let menuTitle = copyStringAttribute(menuBarItem, attribute: kAXTitleAttribute),
                 !menuTitle.isEmpty,
+                shouldIncludeMenu(named: menuTitle),
                 let menus = copyElementArrayAttribute(menuBarItem, attribute: kAXChildrenAttribute),
                 let menu = menus.first
             else {
@@ -185,6 +186,7 @@ private enum MenuBarShortcutExtractor {
         guard
             let title = copyStringAttribute(element, attribute: kAXTitleAttribute),
             !title.isEmpty,
+            shouldIncludeShortcut(named: title),
             let keys = keyboardShortcut(for: element)
         else {
             return nested
@@ -300,6 +302,104 @@ private enum MenuBarShortcutExtractor {
         ]
 
         return specialKeys[virtualKey]
+    }
+
+    private static func shouldIncludeMenu(named title: String) -> Bool {
+        let normalizedTitle = title.normalizedLookupValue
+        let excludedMenus: Set<String> = [
+            "apple",
+            "services"
+        ]
+
+        return !excludedMenus.contains(normalizedTitle)
+    }
+
+    private static func shouldIncludeShortcut(named title: String) -> Bool {
+        let normalizedTitle = normalizedMenuItemTitle(title)
+
+        guard !normalizedTitle.isEmpty else {
+            return false
+        }
+
+        let excludedTitles: Set<String> = [
+            "about",
+            "about this mac",
+            "check for updates",
+            "close",
+            "copy",
+            "copy style",
+            "cut",
+            "delete",
+            "deselect all",
+            "enter full screen",
+            "export",
+            "find",
+            "find next",
+            "find previous",
+            "go to line",
+            "hide",
+            "hide others",
+            "logout",
+            "minimize",
+            "new tab",
+            "new window",
+            "open",
+            "open recent",
+            "page setup",
+            "paste",
+            "paste and match style",
+            "preferences",
+            "print",
+            "quit",
+            "redo",
+            "replace",
+            "save",
+            "save as",
+            "save all",
+            "select all",
+            "services",
+            "settings",
+            "show all",
+            "show toolbar",
+            "show tab bar",
+            "spelling and grammar",
+            "start dictation",
+            "symbols and emoji",
+            "toggle fullscreen",
+            "undo",
+            "use selection for find",
+            "zoom"
+        ]
+
+        let excludedPrefixes = [
+            "about ",
+            "hide ",
+            "quit ",
+            "services",
+            "show ",
+            "switch to ",
+            "tab "
+        ]
+
+        if excludedTitles.contains(normalizedTitle) {
+            return false
+        }
+
+        if excludedPrefixes.contains(where: { normalizedTitle.hasPrefix($0) }) {
+            return false
+        }
+
+        return true
+    }
+
+    private static func normalizedMenuItemTitle(_ title: String) -> String {
+        let trimmed = title
+            .replacingOccurrences(of: "…", with: "")
+            .replacingOccurrences(of: "...", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+
+        return trimmed
     }
 
     private static func copyElementAttribute(_ element: AXUIElement, attribute: String) -> AXUIElement? {
